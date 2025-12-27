@@ -221,6 +221,58 @@ INSERT IGNORE INTO `detail_transaksi` (`kode_transaksi`, `id_barang`, `jumlah`) 
 ('J014', 'B002', 2),
 ('J014', 'B006', 3);
 
+-- ---------------------------------------------------------
+-- 3. TABEL PENGGUNA (UNTUK AUTENTIKASI)
+-- ---------------------------------------------------------
+
+-- Tabel PENGGUNA
+-- Role: ADMIN (administrator), KARYAWAN (kasir/staff), PELANGGAN (customer), PEMASOK (supplier)
+-- Hanya satu dari id_karyawan, id_pelanggan, atau id_pemasok yang diisi sesuai role
+CREATE TABLE IF NOT EXISTS `pengguna` (
+  `id_pengguna` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `role` varchar(20) NOT NULL DEFAULT 'KARYAWAN',
+  `id_karyawan` char(4) DEFAULT NULL,
+  `id_pelanggan` char(4) DEFAULT NULL,
+  `id_pemasok` char(4) DEFAULT NULL,
+  `aktif` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_pengguna`),
+  UNIQUE KEY `uk_pengguna_username` (`username`),
+  KEY `fk_pengguna_karyawan` (`id_karyawan`),
+  KEY `fk_pengguna_pelanggan` (`id_pelanggan`),
+  KEY `fk_pengguna_pemasok` (`id_pemasok`),
+  CONSTRAINT `fk_pengguna_karyawan` FOREIGN KEY (`id_karyawan`)
+      REFERENCES `karyawan` (`id_karyawan`)
+      ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_pengguna_pelanggan` FOREIGN KEY (`id_pelanggan`)
+      REFERENCES `pelanggan` (`id_pelanggan`)
+      ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_pengguna_pemasok` FOREIGN KEY (`id_pemasok`)
+      REFERENCES `pemasok` (`id_pemasok`)
+      ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Password yang di-encode dengan BCrypt (strength 12):
+-- admin123 => $2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4RUKRNBXIqMjOVfO
+-- user123  => $2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe
+
+INSERT IGNORE INTO `pengguna` (`id_pengguna`, `username`, `password`, `role`, `id_karyawan`, `id_pelanggan`, `id_pemasok`, `aktif`) VALUES
+-- Admin (Karyawan K001 - Tuti)
+(1, 'admin', '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/X4RUKRNBXIqMjOVfO', 'ADMIN', 'K001', NULL, NULL, 1),
+-- Karyawan
+(2, 'siti', '$2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe', 'KARYAWAN', 'K002', NULL, NULL, 1),
+(3, 'endang', '$2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe', 'KARYAWAN', 'K003', NULL, NULL, 1),
+(4, 'hasan', '$2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe', 'KARYAWAN', 'K007', NULL, NULL, 1),
+-- Pelanggan
+(5, 'andi', '$2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe', 'PELANGGAN', NULL, 'P001', NULL, 1),
+(6, 'susanto', '$2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe', 'PELANGGAN', NULL, 'P002', NULL, 1),
+(7, 'merry', '$2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe', 'PELANGGAN', NULL, 'P007', NULL, 1),
+-- Pemasok
+(8, 'pungkas', '$2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe', 'PEMASOK', NULL, NULL, 'S001', 1),
+(9, 'djati', '$2a$12$WQYPgi1HqggC8KqVxmqVIOSpKlHfBGqRlGIe8xF2EM0DLLudPpTKe', 'PEMASOK', NULL, NULL, 'S002', 1);
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
